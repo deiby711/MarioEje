@@ -8,6 +8,7 @@ public class NinjaController : MonoBehaviour
     float movement;
     public float movimientoSpeed = 5f;
     Rigidbody2D rb;
+    private Vector3 originalScale;
 
     public LayerMask capaPiso;
     public float groundCheckRadius = 0.2f;
@@ -24,11 +25,17 @@ public class NinjaController : MonoBehaviour
 
     // Texto opcional en pantalla (TextMeshPro)
     public TMP_Text textoPasos;
+    // Tiempo de juego (Ejercicio 2)
+    public int tiempo = 0; // segundos completos
+    private float tiempoAcumulado = 0f; // acumulador de fracciones de segundo
+    public string objetivoTag = "Goal"; // tag del objeto objetivo (configurable)
+    public TMP_Text textoTiempo; // texto opcional para mostrar tiempo
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        originalScale = transform.localScale;
         posicionAnterior = transform.position;
 
         // Crear detectarPiso si no fue asignado
@@ -49,9 +56,11 @@ public class NinjaController : MonoBehaviour
     {
         movement = Input.GetAxis(AxisName);
 
-        // Dirección del personaje (flip)
-        if (movement > 0f) transform.localScale = new Vector3(1, 1, 1);
-        else if (movement < 0f) transform.localScale = new Vector3(-1, 1, 1);
+        // Dirección del personaje (flip) — conserva la escala original y solo invierte el eje X
+        if (movement > 0f)
+            transform.localScale = new Vector3(Mathf.Abs(originalScale.x), originalScale.y, originalScale.z);
+        else if (movement < 0f)
+            transform.localScale = new Vector3(-Mathf.Abs(originalScale.x), originalScale.y, originalScale.z);
 
         // Detectar suelo
         if (detectarPiso != null)
@@ -70,6 +79,15 @@ public class NinjaController : MonoBehaviour
         float distanciaX = Mathf.Abs(transform.position.x - posicionAnterior.x);
         acumulado += distanciaX;
 
+        // Tiempo de juego: aumentar cada segundo
+        tiempoAcumulado += Time.deltaTime;
+        if (tiempoAcumulado >= 1f)
+        {
+            int segundos = Mathf.FloorToInt(tiempoAcumulado);
+            tiempo += segundos;
+            tiempoAcumulado -= segundos;
+        }
+
         // Cuando acumulado supera el umbral y el personaje está en el suelo,
         // incrementa el contador correspondiente según la dirección actual
         if (acumulado >= distanciaParaPaso && Mathf.Abs(movement) > 0.1f && estaPiso)
@@ -87,12 +105,35 @@ public class NinjaController : MonoBehaviour
         // Actualizar UI si existe
         if (textoPasos != null)
             textoPasos.text = "Derecha: " + pasosDerecha + "   Izquierda: " + pasosIzquierda;
+
+        if (textoTiempo != null)
+            textoTiempo.text = "Tiempo: " + tiempo + " s";
     }
 
     private void FixedUpdate()
     {
         if (rb != null)
             rb.linearVelocity = new Vector2(movement * movimientoSpeed, rb.linearVelocity.y);
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other == null)
+            return;
+
+        // Detectar objetivo por tag o por componente de moneda (coinController)
+        bool esObjetivo = other.CompareTag(objetivoTag) || other.GetComponent<coinController>() != null;
+        if (esObjetivo)
+        {
+            // Mostrar tiempo final
+            Debug.Log("Tiempo final: " + tiempo + " s");
+            if (textoTiempo != null)
+                textoTiempo.text = "Tiempo final: " + tiempo + " s";
+
+            // Reiniciar cronómetro
+            tiempo = 0;
+            tiempoAcumulado = 0f;
+        }
     }
 
     private void OnDrawGizmosSelected()

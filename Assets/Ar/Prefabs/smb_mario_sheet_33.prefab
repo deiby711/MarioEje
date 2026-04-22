@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 3254681702670316438}
   m_Layer: 0
   m_Name: smb_mario_sheet_33
-  m_TagString: Mario
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -206,12 +206,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarioControl
   animator: {fileID: 5637101128164678300}
   movimientoSpeed: 5
+  canControl: 1
   capaPiso:
     serializedVersion: 2
     m_Bits: 64
   groundCheckRadius: 0.2
   detectarPiso: {fileID: 8899574487943512893}
   estaPiso: 0
+  puntuacion: 0
+  puntosPoSalto: 10
+  textoPuntuacion: {fileID: 0}
 --- !u!1 &3315057242433121497
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Nivel_2.unity
     guid: eca684eedc261614d84d0970f729f3ea
+  - enabled: 1
+    path: Assets/Scenes/GameOver.unity
+    guid: 41588686bc294ff4488b9760f70db166
+  - enabled: 1
+    path: Assets/Scenes/Ejercicio_4.unity
+    guid: d2b78d86c9452f8459cf7e6062d47c9b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

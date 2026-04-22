@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - Mario
+  - PisoVerde
+  - Goal
   layers:
   - Default
   - TransparentFX

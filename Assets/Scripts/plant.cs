@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class plant : MonoBehaviour
@@ -9,15 +10,17 @@ public class plant : MonoBehaviour
     {
         if (yaGolpeo) return;
 
-        if (collision.transform.root.CompareTag("Mario"))
+        if (collision.transform.root.CompareTag("Player"))
         {
             yaGolpeo = true;
 
             GameEngine.instance.RestarVidas();
 
-            Destroy(gameObject);
+            // Do not destroy the plant. Start a short cooldown before it can hit again.
+            StartCoroutine(ResetHitCooldown());
         }
     }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -28,5 +31,11 @@ public class plant : MonoBehaviour
     void Update()
     {
         
+    }
+
+    private IEnumerator ResetHitCooldown()
+    {
+        yield return new WaitForSeconds(1f);
+        yaGolpeo = false;
     }
 }
